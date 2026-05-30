@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamma Marine — Fees Management (Cloud)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b2545;--navy-2:#13315c;--navy-3:#1b3a6b;--steel:#134074;--teal:#0a7d8c;--teal-soft:#e6f4f6;
+  --gold:#c9a227;--gold-soft:#f6efd8;--green:#157f5b;--green-soft:#e3f3ec;--red:#b3261e;--red-soft:#fbe9e7;
+  --amber:#b8740b;--amber-soft:#fdf1df;--ink:#0e1726;--muted:#5b6b80;--line:#dde4ee;--line-2:#eef2f8;
+  --bg:#f4f6fb;--card:#ffffff;--shadow:0 1px 2px rgba(11,37,69,.06),0 8px 24px rgba(11,37,69,.06);
+  --shadow-lg:0 12px 40px rgba(11,37,69,.18);--radius:14px;--radius-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:-.01em;color:var(--navy)}
+a{color:var(--steel);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+.hidden{display:none!important}
+
+.fullscreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(1200px 600px at 80% -10%, rgba(10,125,140,.35), transparent 60%),radial-gradient(900px 500px at -10% 110%, rgba(201,162,39,.25), transparent 55%),linear-gradient(135deg,#081a30 0%,#0b2545 45%,#13315c 100%);}
+.login-wave{position:absolute;left:0;right:0;bottom:0;width:100%;opacity:.5;pointer-events:none}
+.login-card{position:relative;width:100%;max-width:440px;background:var(--card);border-radius:20px;padding:38px 34px 30px;box-shadow:var(--shadow-lg);animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.login-card.lg{max-width:680px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand-mark{width:46px;height:46px;border-radius:12px;flex:none;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 16px rgba(10,125,140,.4)}
+.brand-mark svg{width:26px;height:26px}
+.brand-name{font-family:'Fraunces';font-weight:700;font-size:19px;color:var(--navy);line-height:1.05}
+.brand-sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.login-card h2{font-size:22px;margin-bottom:4px}
+.login-card .lead{color:var(--muted);font-size:13.5px;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--navy-2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fbfcfe;color:var(--ink);transition:.15s}
+.field textarea{font-family:ui-monospace,monospace;font-size:12px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px var(--teal-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:var(--radius-sm);font-weight:600;font-size:14px;transition:.15s}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-2)}
+.btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:#096876}
+.btn-gold{background:var(--gold);color:#3a2e07}
+.btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}.btn-ghost:hover{background:var(--line-2)}
+.btn-danger{background:var(--red-soft);color:var(--red);border:1.5px solid #f2cfcb}.btn-danger:hover{background:#f8ddda}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.btn-block{width:100%}
+.login-error{background:var(--red-soft);color:var(--red);padding:10px 13px;border-radius:8px;font-size:13px;margin-bottom:14px;border:1px solid #f2cfcb}
+.login-ok{background:var(--green-soft);color:var(--green);padding:10px 13px;border-radius:8px;font-size:13px;margin-bottom:14px;border:1px solid #bfe3cf}
+.login-hint{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2);font-size:12px;color:var(--muted);text-align:center}
+.login-hint code{background:var(--line-2);padding:2px 6px;border-radius:5px;font-family:ui-monospace,monospace;color:var(--navy-2)}
+.step{display:flex;gap:11px;margin-bottom:13px;font-size:13px;line-height:1.5}
+.step .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.copybar{display:flex;justify-content:flex-end;margin-bottom:6px}
+
+#app{display:none;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;height:62px;box-shadow:0 2px 12px rgba(11,37,69,.25)}
+.topbar .brand-mark{width:38px;height:38px;border-radius:10px;box-shadow:none}
+.topbar .brand-mark svg{width:22px;height:22px}
+.topbar-title{font-family:'Fraunces';font-weight:700;font-size:16px;line-height:1}
+.topbar-title small{display:block;font-family:'Archivo';font-weight:500;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#9db8d8;margin-top:3px}
+.topbar-spacer{flex:1}
+.sync-chip{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#9db8d8;background:rgba(255,255,255,.07);padding:6px 11px;border-radius:20px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(21,127,91,.6)}
+.sync-dot.busy{background:var(--gold);animation:pulse 1s infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,162,39,.6)}70%{box-shadow:0 0 0 7px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
+.user-chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);padding:6px 8px 6px 14px;border-radius:30px}
+.user-chip .who{text-align:right;line-height:1.15}
+.user-chip .who b{font-size:13px}
+.user-chip .who span{font-size:11px;color:#9db8d8}
+.user-chip .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3a2e07;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.role-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:20px}
+.role-admin{background:var(--gold);color:#3a2e07}.role-user{background:var(--teal);color:#fff}
+
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:228px;flex:none;background:var(--card);min-height:calc(100vh - 62px);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:62px}
+.nav-group-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:14px 12px 7px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--navy-2);font-weight:500;font-size:14px;margin-bottom:2px;transition:.12s}
+.nav-item svg{width:18px;height:18px;flex:none;opacity:.8}
+.nav-item:hover{background:var(--line-2)}
+.nav-item.active{background:var(--navy);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(11,37,69,.25)}
+.nav-item.active svg{opacity:1}
+.main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1280px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{font-size:27px}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.head-actions{display:flex;gap:9px;flex-wrap:wrap}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--steel)}
+.stat.s-green::before{background:var(--green)}.stat.s-amber::before{background:var(--amber)}.stat.s-gold::before{background:var(--gold)}.stat.s-teal::before{background:var(--teal)}
+.stat .lbl{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px}
+.stat .val{font-family:'Fraunces';font-weight:700;font-size:28px;color:var(--navy);margin-top:8px;line-height:1}
+.stat .meta{font-size:12px;color:var(--muted);margin-top:6px}
+.stat .val.green{color:var(--green)}.stat .val.amber{color:var(--amber)}.stat .val.red{color:var(--red)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:22px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+.card-head h3{font-size:17px}
+.card-head .hint{font-size:12px;color:var(--muted)}
+.card-body{padding:18px 20px}
+.card-body.flush{padding:0}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+@media(max-width:980px){.two-col{grid-template-columns:1fr}}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:1.5px solid var(--line);background:#fafbfe;white-space:nowrap}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clickable{cursor:pointer;transition:.1s}
+tbody tr.clickable:hover{background:var(--teal-soft)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th.num{text-align:right}
+.mono{font-family:ui-monospace,'SF Mono',monospace;font-size:12.5px}
+.empty{text-align:center;color:var(--muted);padding:42px 20px;font-size:14px}
+.empty svg{width:42px;height:42px;opacity:.3;margin-bottom:10px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.pill-green{background:var(--green-soft);color:var(--green)}.pill-amber{background:var(--amber-soft);color:var(--amber)}
+.pill-red{background:var(--red-soft);color:var(--red)}.pill-teal{background:var(--teal-soft);color:#06636f}
+.pill-navy{background:#e9eef7;color:var(--navy-2)}.pill-gold{background:var(--gold-soft);color:#7a5f06}.pill-grey{background:#eef1f5;color:var(--muted)}
+.method-tag{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:#eef1f5;color:var(--navy-2)}
+.progressbar{height:8px;border-radius:6px;background:var(--line-2);overflow:hidden;min-width:90px}
+.progressbar > span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--green))}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:680px){.form-grid{grid-template-columns:1fr}}
+label.fl{display:block;font-size:12px;font-weight:600;color:var(--navy-2);margin-bottom:6px}
+label.fl .req{color:var(--red)}
+.inp{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fbfcfe;color:var(--ink);transition:.15s}
+.inp:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px var(--teal-soft)}
+.inp[readonly]{background:var(--line-2);color:var(--muted)}
+.help{font-size:11.5px;color:var(--muted);margin-top:5px}
+.calc-box{background:var(--teal-soft);border:1px solid #bfe3e8;border-radius:var(--radius-sm);padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calc-box .cb-lbl{font-size:12px;color:#06636f;font-weight:600}
+.calc-box .cb-val{font-family:'Fraunces';font-weight:700;font-size:22px;color:var(--navy)}
+
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(11,23,38,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:38px 18px;overflow-y:auto}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:680px;box-shadow:var(--shadow-lg);animation:rise .28s cubic-bezier(.2,.8,.2,1);margin:auto 0}
+.modal.wide{max-width:880px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line-2)}
+.modal-head h3{font-size:19px}
+.modal-head .x{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px}
+.modal-head .x:hover{background:var(--line-2);color:var(--ink)}
+.modal-body{padding:22px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--line-2);background:#fafbfe;border-radius:0 0 18px 18px}
+
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);z-index:500;background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:var(--shadow-lg);opacity:0;transition:.3s;display:flex;align-items:center;gap:9px;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{background:var(--green)}#toast.err{background:var(--red)}
+
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filterbar .inp{width:auto;min-width:160px}
+.search-box{position:relative;flex:1;min-width:200px}
+.search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.search-box input{padding-left:36px}
+
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:980px){.chart-row{grid-template-columns:1fr}}
+.legend{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.legend-item{display:flex;align-items:center;gap:9px;font-size:13px}
+.legend-item .dot{width:11px;height:11px;border-radius:3px;flex:none}
+.legend-item .lg-name{flex:1;color:var(--navy-2);font-weight:500}
+.legend-item .lg-val{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.bar-track{display:flex;flex-direction:column;gap:13px}
+.bar-line .bar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.bar-line .bar-top b{color:var(--navy-2)}
+.bar-line .bar-top span{color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-outer{height:11px;background:var(--line-2);border-radius:6px;overflow:hidden}
+.bar-inner{height:100%;border-radius:6px}
+.divider{height:1px;background:var(--line-2);margin:16px 0}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.kv:last-child{border-bottom:none}.kv .k{color:var(--muted)}.kv .v{font-weight:600;color:var(--navy-2);font-variant-numeric:tabular-nums}
+.section-title{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 12px}
+.tabs{display:flex;gap:4px;background:var(--line-2);padding:4px;border-radius:11px;width:fit-content;margin-bottom:18px}
+.tab{padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted)}
+.tab.active{background:#fff;color:var(--navy);box-shadow:var(--shadow)}
+.checkrow{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;cursor:pointer}
+.checkrow:hover{background:var(--line-2)}
+.checkrow input{width:16px;height:16px;accent-color:var(--teal)}
+.flex-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tiny{font-size:11.5px;color:var(--muted)}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.stu-row{display:flex;align-items:center;gap:10px}
+.loader{width:38px;height:38px;border:4px solid var(--line-2);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.sidebar{display:none}.main{padding:18px}}
+</style>
+</head>
+<body>
+
+<!-- ===================== SETUP / CONFIG ===================== -->
+<div id="configScreen" class="fullscreen hidden">
+  <svg class="login-wave" viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="rgba(255,255,255,.06)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,200L0,200Z"></path></svg>
+  <div class="login-card lg">
+    <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><div><div class="brand-name">Gamma Marine</div><div class="brand-sub">First-time setup</div></div></div>
+    <h2>Connect your shared database</h2>
+    <p class="lead">Do this once. After it's connected, your whole team shares the same data.</p>
+
+    <div style="background:var(--gold-soft);border:1px solid #e6d28f;border-radius:12px;padding:16px 18px;margin-bottom:20px">
+      <div class="section-title" style="margin-top:0">Steps in Supabase (free)</div>
+      <div class="step"><span class="n">1</span><span>Create a free account at <b>supabase.com</b> → <b>New project</b> (pick any name &amp; a database password you keep safe).</span></div>
+      <div class="step"><span class="n">2</span><span>Open <b>SQL Editor</b> → paste the script below → <b>Run</b>. This creates the tables.</span></div>
+      <div class="step"><span class="n">3</span><span>Open <b>Project Settings → API</b>. Copy the <b>Project URL</b> and the <b>anon / public</b> key into the boxes below.</span></div>
+    </div>
+
+    <div class="field">
+      <div class="flex-between"><label style="margin:0">SQL to run in Supabase</label><button class="btn btn-ghost btn-sm" onclick="copySQL()">Copy SQL</button></div>
+      <textarea id="sqlBox" rows="9" readonly>-- Gamma Marine Fees — run once in Supabase SQL Editor
+create table if not exists gm_users    (id text primary key, data jsonb not null, updated_at timestamptz default now());
+create table if not exists gm_batches  (id text primary key, data jsonb not null, updated_at timestamptz default now());
+create table if not exists gm_students (id text primary key, data jsonb not null, updated_at timestamptz default now());
+create table if not exists gm_payments (id text primary key, data jsonb not null, updated_at timestamptz default now());
+create table if not exists gm_settings (id text primary key, data jsonb not null, updated_at timestamptz default now());
+alter table gm_users enable row level security; alter table gm_batches enable row level security;
+alter table gm_students enable row level security; alter table gm_payments enable row level security; alter table gm_settings enable row level security;
+create policy "all" on gm_users for all using (true) with check (true);
+create policy "all" on gm_batches for all using (true) with check (true);
+create policy "all" on gm_students for all using (true) with check (true);
+create policy "all" on gm_payments for all using (true) with check (true);
+create policy "all" on gm_settings for all using (true) with check (true);
+-- OPTIONAL live sync (so teammates see changes instantly):
+alter publication supabase_realtime add table gm_students, gm_payments, gm_batches, gm_users;</textarea>
+    </div>
+
+    <div id="cfgError" class="login-error hidden"></div>
+    <div id="cfgOk" class="login-ok hidden"></div>
+    <div class="field"><label>Project URL</label><input type="text" id="cfgUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+    <div class="field"><label>anon / public API key</label><input type="text" id="cfgKey" placeholder="eyJhbGciOi..."></div>
+    <button class="btn btn-primary btn-block" id="cfgBtn" onclick="saveConfig()">Test connection &amp; continue &rarr;</button>
+    <div class="login-hint">This connection is saved on <b>this device only</b>. Each teammate enters the same two values once (or just open the shared hosted link).</div>
+  </div>
+</div>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="loginScreen" class="fullscreen hidden">
+  <svg class="login-wave" viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="rgba(255,255,255,.06)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,200L0,200Z"></path></svg>
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><div><div class="brand-name">Gamma Marine</div><div class="brand-sub">Fees Management</div></div></div>
+    <h2>Sign in</h2>
+    <p class="lead">Shared cloud console for student fees &amp; payments.</p>
+    <div id="loginError" class="login-error hidden"></div>
+    <div class="field"><label>Username</label><input type="text" id="loginUser" autocomplete="username" placeholder="e.g. admin"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn btn-primary btn-block" id="loginBtn" onclick="doLogin()">Sign in &rarr;</button>
+    <div class="login-hint">First login — default admin: <code>admin</code> / <code>admin123</code><br><span style="color:var(--red);font-weight:600">Change this password right away.</span><br><a href="#" onclick="reconfigure();return false" style="display:inline-block;margin-top:8px">Change database connection</a></div>
+  </div>
+</div>
+
+<!-- ===================== LOADING ===================== -->
+<div id="loadingScreen" class="fullscreen"><div style="text-align:center;color:#fff"><div class="loader"></div><div style="margin-top:16px;font-size:14px;color:#9db8d8" id="loadingMsg">Connecting…</div></div></div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <div class="topbar">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
+    <div class="topbar-title">Gamma Marine<small>Fees Management · Cloud</small></div>
+    <div class="topbar-spacer"></div>
+    <div class="sync-chip" id="syncChip" onclick="refreshAll(true)" style="cursor:pointer" title="Click to refresh"><span class="sync-dot" id="syncDot"></span><span id="syncText">Synced</span></div>
+    <div class="user-chip"><div class="who"><b id="chipName">—</b><span id="chipRole">—</span></div><div class="avatar" id="chipAvatar">—</div></div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff" onclick="logout()">Logout</button>
+  </div>
+  <div class="layout"><aside class="sidebar" id="sidebar"></aside><main class="main" id="view"></main></div>
+</div>
+
+<div id="toast"></div>
+<div id="modalRoot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* =========================================================================
+   GAMMA MARINE — FEES MANAGEMENT (CLOUD / SUPABASE)
+   Shared multi-user database. Connection saved per-device in localStorage.
+   ========================================================================= */
+const CFG_KEY='gmFeesCloudCfg', SESSION_KEY='gmFeesCloudSession';
+const TABLES={users:'gm_users',batches:'gm_batches',students:'gm_students',payments:'gm_payments',settings:'gm_settings'};
+const PAYMENT_METHODS=['Cash','Bank Transfer','NEFT','RTGS','IMPS','UPI','GPay','PhonePe','Paytm','Cheque','Demand Draft','Debit/Credit Card','Wire Transfer','Other'];
+let SB=null;           // supabase client
+let DB={users:[],batches:[],students:[],payments:[],settings:{defaultRate:'',refCounter:1,instituteName:'Gamma Marine'}};
+let SESSION=null;      // current user id
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function nowISO(){return new Date().toISOString();}
+function uid(p){return p+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtGBP(n){n=Number(n)||0;return '£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtINR(n){n=Number(n)||0;return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtDate(d){if(!d)return '—';const x=new Date(d);if(isNaN(x))return esc(d);return x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function today(){return new Date().toISOString().slice(0,10);}
+function initials(name){return (name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function toast(msg,type){const t=$('toast');t.className='';t.textContent=msg;if(type)t.classList.add(type);t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+function val(id){const e=$(id);return e?e.value:'';}
+function setSync(state){const d=$('syncDot'),t=$('syncText');if(!d)return;d.className='sync-dot'+(state==='busy'?' busy':state==='err'?' err':'');t.textContent=state==='busy'?'Saving…':state==='err'?'Offline':'Synced';}
+
+/* ---------- Supabase data layer ---------- */
+async function sbAll(table){const {data,error}=await SB.from(table).select('id,data');if(error)throw error;return (data||[]).map(r=>r.data);}
+async function sbPut(table,obj){setSync('busy');const {error}=await SB.from(table).upsert({id:obj.id,data:obj,updated_at:nowISO()});if(error){setSync('err');throw error;}setSync('ok');}
+async function sbDel(table,id){setSync('busy');const {error}=await SB.from(table).delete().eq('id',id);if(error){setSync('err');throw error;}setSync('ok');}
+async function sbDelMany(table,ids){if(!ids.length)return;setSync('busy');const {error}=await SB.from(table).delete().in('id',ids);if(error){setSync('err');throw error;}setSync('ok');}
+async function loadUsersAndSettings(){
+  DB.users=await sbAll(TABLES.users);
+  const {data,error}=await SB.from(TABLES.settings).select('data').eq('id','main').maybeSingle();
+  if(error)throw error;
+  DB.settings=(data&&data.data)||{defaultRate:'',refCounter:1,instituteName:'Gamma Marine'};
+  if(DB.users.length===0){ // bootstrap default admin
+    const admin={id:'u_admin',username:'admin',password:'admin123',name:'Administrator',role:'admin',assignedBatches:'all',active:true,created:nowISO()};
+    await sbPut(TABLES.users,admin); DB.users=[admin];
+    await sbPut(TABLES.settings,{id:'main',...DB.settings});
+  }
+}
+async function loadData(){
+  const [b,s,p]=await Promise.all([sbAll(TABLES.batches),sbAll(TABLES.students),sbAll(TABLES.payments)]);
+  DB.batches=b;DB.students=s;DB.payments=p;
+}
+async function saveSettings(){await sbPut(TABLES.settings,{id:'main',...DB.settings});}
+
+async function refreshAll(showToast){
+  try{ setSync('busy'); DB.users=await sbAll(TABLES.users); await loadData();
+    const {data}=await SB.from(TABLES.settings).select('data').eq('id','main').maybeSingle(); if(data&&data.data)DB.settings=data.data;
+    setSync('ok'); if(SESSION&&currentUser()){buildSidebar();navigate(CURRENT_VIEW);} if(showToast)toast('Refreshed','ok');
+  }catch(e){setSync('err');if(showToast)toast('Could not refresh — check connection','err');}
+}
+
+/* ---------- config / connection ---------- */
+function getCfg(){try{return JSON.parse(localStorage.getItem(CFG_KEY)||'null');}catch(e){return null;}}
+function copySQL(){const t=$('sqlBox');t.select();try{document.execCommand('copy');toast('SQL copied','ok');}catch(e){navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>toast('SQL copied','ok'));}}
+function reconfigure(){localStorage.removeItem(CFG_KEY);location.reload();}
+async function saveConfig(){
+  const url=val('cfgUrl').trim().replace(/\/+$/,''), key=val('cfgKey').trim();
+  const err=$('cfgError'),ok=$('cfgOk');err.classList.add('hidden');ok.classList.add('hidden');
+  if(!/^https:\/\/.+\.supabase\.co$/.test(url)){err.textContent='That doesn\'t look like a Supabase Project URL (https://xxx.supabase.co).';err.classList.remove('hidden');return;}
+  if(key.length<20){err.textContent='That anon key looks too short — copy the full key.';err.classList.remove('hidden');return;}
+  const btn=$('cfgBtn');btn.disabled=true;btn.textContent='Testing…';
+  try{
+    if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase library failed to load. Check your internet connection and reload.');
+    const test=window.supabase.createClient(url,key);
+    const {error}=await test.from(TABLES.users).select('id').limit(1);
+    if(error)throw new Error(error.message+' — did you run the SQL script in Supabase?');
+    localStorage.setItem(CFG_KEY,JSON.stringify({url,key}));
+    ok.textContent='Connected! Loading…';ok.classList.remove('hidden');
+    setTimeout(()=>boot(),500);
+  }catch(e){err.textContent='Connection failed: '+(e.message||e);err.classList.remove('hidden');btn.disabled=false;btn.textContent='Test connection & continue →';}
+}
+
+/* ---------- auth ---------- */
+function currentUser(){return DB.users.find(u=>u.id===SESSION)||null;}
+function isAdmin(){const u=currentUser();return u&&u.role==='admin';}
+async function doLogin(){
+  const un=val('loginUser').trim(),pw=val('loginPass'),err=$('loginError');
+  err.classList.add('hidden');
+  const btn=$('loginBtn');btn.disabled=true;btn.textContent='Signing in…';
+  try{
+    DB.users=await sbAll(TABLES.users); // fresh
+    const u=DB.users.find(x=>x.username.toLowerCase()===un.toLowerCase());
+    if(!u||u.password!==pw){err.textContent='Invalid username or password.';err.classList.remove('hidden');btn.disabled=false;btn.textContent='Sign in →';return;}
+    if(u.active===false){err.textContent='This account is deactivated. Contact your administrator.';err.classList.remove('hidden');btn.disabled=false;btn.textContent='Sign in →';return;}
+    SESSION=u.id;localStorage.setItem(SESSION_KEY,u.id);
+    $('loginPass').value='';
+    await enterApp();
+  }catch(e){err.textContent='Connection error: '+(e.message||e);err.classList.remove('hidden');}
+  btn.disabled=false;btn.textContent='Sign in →';
+}
+function logout(){SESSION=null;localStorage.removeItem(SESSION_KEY);location.reload();}
+
+async function enterApp(){
+  showOnly('loadingScreen');$('loadingMsg').textContent='Loading data…';
+  try{await loadData();}catch(e){toast('Could not load data','err');}
+  const u=currentUser();
+  showOnly('app');
+  $('chipName').textContent=u.name;$('chipRole').textContent=u.role==='admin'?'Administrator':'Data Entry User';$('chipAvatar').textContent=initials(u.name);
+  setSync('ok');buildSidebar();subscribeRealtime();
+  navigate(isAdmin()?'dashboard':'entries');
+}
+function showOnly(id){['configScreen','loginScreen','loadingScreen','app'].forEach(x=>{const e=$(x);if(x==='app')e.style.display=(x===id)?'block':'none';else e.classList.toggle('hidden',x!==id);});}
+
+/* ---------- realtime (best effort) ---------- */
+function subscribeRealtime(){
+  try{
+    SB.channel('gm_changes')
+      .on('postgres_changes',{event:'*',schema:'public',table:TABLES.payments},()=>quietReload())
+      .on('postgres_changes',{event:'*',schema:'public',table:TABLES.students},()=>quietReload())
+      .on('postgres_changes',{event:'*',schema:'public',table:TABLES.batches},()=>quietReload())
+      .subscribe();
+  }catch(e){/* realtime optional */}
+}
+let _reloadTimer=null;
+function quietReload(){clearTimeout(_reloadTimer);_reloadTimer=setTimeout(async()=>{try{await loadData();if(currentUser())navigate(CURRENT_VIEW);}catch(e){}},600);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SESSION&&currentUser())refreshAll(false);});
+
+/* ---------- nav ---------- */
+let CURRENT_VIEW='dashboard';
+const ICONS={dashboard:'<path d="M3 13h8V3H3zM13 21h8V8h-8zM13 3v3h8V3zM3 21h8v-5H3z"/>',students:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',entries:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',payments:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',batches:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v6l9 4 9-4V7"/>',reports:'<path d="M3 3v18h18"/><path d="M7 16l4-6 4 3 5-8"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
+function navIcon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[k]||'')+'</svg>';}
+function buildSidebar(){
+  const admin=isAdmin();let items;
+  if(admin)items=[{g:'Overview'},{k:'dashboard',label:'Dashboard'},{k:'reports',label:'Analytics & Reports'},{g:'Records'},{k:'students',label:'Students'},{k:'entries',label:'New Payment'},{k:'payments',label:'All Payments'},{k:'batches',label:'Batches'},{g:'Administration'},{k:'users',label:'Users & Access'},{k:'settings',label:'Settings & Backup'}];
+  else items=[{g:'Data Entry'},{k:'entries',label:'New Payment'},{k:'students',label:'Students'},{k:'payments',label:'My Entries'}];
+  $('sidebar').innerHTML=items.map(it=>it.g?'<div class="nav-group-label">'+esc(it.g)+'</div>':'<button class="nav-item" data-k="'+it.k+'" onclick="navigate(\''+it.k+'\')">'+navIcon(it.k)+'<span>'+esc(it.label)+'</span></button>').join('');
+}
+function navigate(k){
+  const adminOnly=['dashboard','reports','batches','users','settings'];
+  if(!isAdmin()&&adminOnly.includes(k))k='entries';
+  CURRENT_VIEW=k;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.k===k));
+  ({dashboard:renderDashboard,reports:renderReports,students:renderStudents,entries:renderEntry,payments:renderPayments,batches:renderBatches,users:renderUsers,settings:renderSettings}[k]||renderEntry)();
+  window.scrollTo(0,0);
+}
+
+/* ---------- data access (read from cache) ---------- */
+function studentById(id){return DB.students.find(s=>s.id===id);}
+function batchById(id){return DB.batches.find(b=>b.id===id);}
+function paymentsForStudent(id){return DB.payments.filter(p=>p.studentId===id).sort((a,b)=>(a.date>b.date?1:-1));}
+function studentPaidGBP(id){return paymentsForStudent(id).reduce((s,p)=>s+(Number(p.amountGBP)||0),0);}
+function studentPendingGBP(s){return (Number(s.totalFeeGBP)||0)-studentPaidGBP(s.id);}
+function studentStatus(s){const pend=studentPendingGBP(s),total=Number(s.totalFeeGBP)||0;if(total<=0)return{label:'No fee set',cls:'pill-grey'};if(pend<=0.005)return{label:'Fully Paid',cls:'pill-green'};if(studentPaidGBP(s.id)<=0.005)return{label:'Not Started',cls:'pill-red'};return{label:'Partial',cls:'pill-amber'};}
+function visibleStudents(){const u=currentUser();if(isAdmin()||u.assignedBatches==='all')return DB.students.slice();const a=Array.isArray(u.assignedBatches)?u.assignedBatches:[];return DB.students.filter(s=>a.includes(s.batchId));}
+function visibleBatches(){const u=currentUser();if(isAdmin()||u.assignedBatches==='all')return DB.batches.slice();const a=Array.isArray(u.assignedBatches)?u.assignedBatches:[];return DB.batches.filter(b=>a.includes(b.id));}
+function genRef(){const yr=new Date().getFullYear();const n=DB.settings.refCounter||1;DB.settings.refCounter=n+1;return 'GM-'+yr+'-'+String(n).padStart(4,'0');}
+
+/* ============================ DASHBOARD ============================ */
+function renderDashboard(){
+  const studs=DB.students,pays=DB.payments;
+  const totalFee=studs.reduce((s,x)=>s+(Number(x.totalFeeGBP)||0),0);
+  const received=pays.reduce((s,p)=>s+(Number(p.amountGBP)||0),0);
+  const pending=Math.max(0,totalFee-received);
+  const receivedINR=pays.reduce((s,p)=>s+(Number(p.amountINR)||0),0);
+  const fullyPaid=studs.filter(s=>studentPendingGBP(s)<=0.005&&(Number(s.totalFeeGBP)||0)>0).length;
+  const byMethod={};pays.forEach(p=>{const m=p.method||'Other';byMethod[m]=byMethod[m]||{gbp:0,inr:0,n:0};byMethod[m].gbp+=Number(p.amountGBP)||0;byMethod[m].inr+=Number(p.amountINR)||0;byMethod[m].n++;});
+  const methodArr=Object.entries(byMethod).map(([k,v])=>({k,...v})).sort((a,b)=>b.gbp-a.gbp);
+  const recent=pays.slice().sort((a,b)=>(a.created<b.created?1:-1)).slice(0,7);
+  const collectRate=totalFee>0?(received/totalFee*100):0;
+  $('view').innerHTML=`
+    <div class="page-head"><div><h1>Dashboard</h1><div class="sub">Shared overview across all batches &amp; students · values in GBP</div></div>
+      <div class="head-actions"><button class="btn btn-teal btn-sm" onclick="navigate('entries')">+ Record Payment</button><button class="btn btn-ghost btn-sm" onclick="navigate('reports')">Full Analytics &rarr;</button></div></div>
+    <div class="stat-grid">
+      <div class="stat s-teal"><div class="lbl">Total Fees (Expected)</div><div class="val">${fmtGBP(totalFee)}</div><div class="meta">${studs.length} students · ${DB.batches.length} batches</div></div>
+      <div class="stat s-green"><div class="lbl">Received</div><div class="val green">${fmtGBP(received)}</div><div class="meta">${fmtINR(receivedINR)} collected in INR</div></div>
+      <div class="stat s-amber"><div class="lbl">Pending</div><div class="val amber">${fmtGBP(pending)}</div><div class="meta">${collectRate.toFixed(1)}% of fees collected</div></div>
+      <div class="stat s-gold"><div class="lbl">Fully Paid</div><div class="val">${fullyPaid}<span style="font-size:15px;color:var(--muted)"> / ${studs.length}</span></div><div class="meta">${pays.length} total transactions</div></div></div>
+    <div class="card"><div class="card-head"><h3>Collection Progress</h3><span class="hint">${collectRate.toFixed(1)}% collected</span></div>
+      <div class="card-body"><div class="progressbar" style="height:14px"><span style="width:${Math.min(100,collectRate)}%"></span></div>
+      <div class="flex-between" style="margin-top:10px"><span class="tiny">Received ${fmtGBP(received)}</span><span class="tiny">Outstanding ${fmtGBP(pending)}</span></div></div></div>
+    <div class="chart-row">
+      <div class="card"><div class="card-head"><h3>Payments by Method</h3><span class="hint">${methodArr.length} method(s)</span></div><div class="card-body">${methodArr.length?renderDonut(methodArr):'<div class="empty">No payments recorded yet.</div>'}</div></div>
+      <div class="card"><div class="card-head"><h3>Recent Transactions</h3><a href="#" onclick="navigate('payments');return false" class="hint">View all &rarr;</a></div>
+        <div class="card-body flush">${recent.length?('<div class="table-wrap"><table><tbody>'+recent.map(p=>{const s=studentById(p.studentId);return `<tr class="clickable" onclick="openStudent('${p.studentId}')"><td><div class="stu-row"><span class="avatar-sm">${initials(s?s.name:'?')}</span><div><b style="font-size:13px">${esc(s?s.name:'Unknown')}</b><div class="tiny mono">${esc(p.ref)}</div></div></div></td><td><span class="method-tag">${esc(p.method)}</span></td><td class="num"><b>${fmtGBP(p.amountGBP)}</b><div class="tiny">${fmtINR(p.amountINR)}</div></td><td class="num tiny">${fmtDate(p.date)}</td></tr>`;}).join('')+'</tbody></table></div>'):'<div class="empty">No transactions yet.</div>'}</div></div></div>`;
+}
+const CHART_COLORS=['#0a7d8c','#13315c','#c9a227','#157f5b','#b8740b','#7c5cbf','#b3261e','#3a86ff','#06636f','#9e6240','#5b6b80','#e07a5f'];
+function renderDonut(arr){
+  const total=arr.reduce((s,a)=>s+a.gbp,0)||1;let acc=0;const R=70,C=2*Math.PI*R;
+  const segs=arr.map((a,i)=>{const frac=a.gbp/total,len=frac*C,dash=len+' '+(C-len),off=-acc*C;acc+=frac;return `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${CHART_COLORS[i%CHART_COLORS.length]}" stroke-width="26" stroke-dasharray="${dash}" stroke-dashoffset="${off}" transform="rotate(-90 90 90)"/>`;}).join('');
+  const legend=arr.map((a,i)=>`<div class="legend-item"><span class="dot" style="background:${CHART_COLORS[i%CHART_COLORS.length]}"></span><span class="lg-name">${esc(a.k)} <span class="tiny">(${a.n})</span></span><span class="lg-val">${fmtGBP(a.gbp)}</span></div>`).join('');
+  return `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><div style="position:relative;width:180px;height:180px;flex:none"><svg viewBox="0 0 180 180" width="180" height="180">${segs}</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div class="tiny" style="text-transform:uppercase;letter-spacing:.06em">Total</div><div style="font-family:'Fraunces';font-weight:700;font-size:18px;color:var(--navy)">${fmtGBP(total)}</div></div></div><div class="legend" style="flex:1;min-width:180px">${legend}</div></div>`;
+}
+
+/* ============================ REPORTS ============================ */
+function renderReports(){
+  const pays=DB.payments,studs=DB.students;
+  const totalFee=studs.reduce((s,x)=>s+(Number(x.totalFeeGBP)||0),0);
+  const received=pays.reduce((s,p)=>s+(Number(p.amountGBP)||0),0);
+  const pending=Math.max(0,totalFee-received);
+  const byMethod={};pays.forEach(p=>{const m=p.method||'Other';byMethod[m]=byMethod[m]||{gbp:0,inr:0,n:0};byMethod[m].gbp+=Number(p.amountGBP)||0;byMethod[m].inr+=Number(p.amountINR)||0;byMethod[m].n++;});
+  const methodArr=Object.entries(byMethod).map(([k,v])=>({k,...v})).sort((a,b)=>b.gbp-a.gbp);
+  const byBank={};pays.forEach(p=>{const b=(p.bank&&p.bank.trim())||'(not specified)';byBank[b]=byBank[b]||{gbp:0,inr:0,n:0};byBank[b].gbp+=Number(p.amountGBP)||0;byBank[b].inr+=Number(p.amountINR)||0;byBank[b].n++;});
+  const bankArr=Object.entries(byBank).map(([k,v])=>({k,...v})).sort((a,b)=>b.gbp-a.gbp);
+  const batchArr=DB.batches.map(b=>{const bs=DB.students.filter(s=>s.batchId===b.id);const fee=bs.reduce((s,x)=>s+(Number(x.totalFeeGBP)||0),0);const rec=bs.reduce((s,x)=>s+studentPaidGBP(x.id),0);return{name:b.name,n:bs.length,fee,rec,pend:Math.max(0,fee-rec)};}).sort((a,b)=>b.fee-a.fee);
+  const maxMethod=Math.max(1,...methodArr.map(m=>m.gbp)),maxBank=Math.max(1,...bankArr.map(m=>m.gbp));
+  $('view').innerHTML=`
+    <div class="page-head"><div><h1>Analytics &amp; Reports</h1><div class="sub">Breakdown of collections · all converted to GBP</div></div>
+      <div class="head-actions"><button class="btn btn-ghost btn-sm" onclick="exportPaymentsCSV()">⤓ Export Payments (CSV)</button><button class="btn btn-ghost btn-sm" onclick="exportStudentsCSV()">⤓ Export Students (CSV)</button></div></div>
+    <div class="stat-grid">
+      <div class="stat s-teal"><div class="lbl">Expected</div><div class="val">${fmtGBP(totalFee)}</div></div>
+      <div class="stat s-green"><div class="lbl">Received</div><div class="val green">${fmtGBP(received)}</div></div>
+      <div class="stat s-amber"><div class="lbl">Pending</div><div class="val amber">${fmtGBP(pending)}</div></div>
+      <div class="stat s-gold"><div class="lbl">Transactions</div><div class="val">${pays.length}</div></div></div>
+    <div class="chart-row">
+      <div class="card"><div class="card-head"><h3>By Payment Method</h3><span class="hint">GBP value</span></div><div class="card-body">${methodArr.length?'<div class="bar-track">'+methodArr.map((m,i)=>`<div class="bar-line"><div class="bar-top"><b>${esc(m.k)} <span class="tiny">· ${m.n} txn</span></b><span>${fmtGBP(m.gbp)}</span></div><div class="bar-outer"><div class="bar-inner" style="width:${(m.gbp/maxMethod*100).toFixed(1)}%;background:${CHART_COLORS[i%CHART_COLORS.length]}"></div></div><div class="tiny" style="margin-top:3px">${fmtINR(m.inr)} received in INR</div></div>`).join('')+'</div>':'<div class="empty">No payments yet.</div>'}</div></div>
+      <div class="card"><div class="card-head"><h3>Method Share</h3></div><div class="card-body">${methodArr.length?renderDonut(methodArr):'<div class="empty">No data.</div>'}</div></div></div>
+    <div class="card"><div class="card-head"><h3>By Bank / Channel</h3><span class="hint">Where money was received</span></div><div class="card-body">${bankArr.length?'<div class="bar-track">'+bankArr.map((m,i)=>`<div class="bar-line"><div class="bar-top"><b>${esc(m.k)} <span class="tiny">· ${m.n} txn</span></b><span>${fmtGBP(m.gbp)} <span class="tiny">/ ${fmtINR(m.inr)}</span></span></div><div class="bar-outer"><div class="bar-inner" style="width:${(m.gbp/maxBank*100).toFixed(1)}%;background:${CHART_COLORS[i%CHART_COLORS.length]}"></div></div></div>`).join('')+'</div>':'<div class="empty">No bank data yet.</div>'}</div></div>
+    <div class="card"><div class="card-head"><h3>By Batch</h3></div><div class="card-body flush"><div class="table-wrap"><table><thead><tr><th>Batch</th><th class="num">Students</th><th class="num">Expected</th><th class="num">Received</th><th class="num">Pending</th><th>Progress</th></tr></thead><tbody>${batchArr.length?batchArr.map(b=>{const pct=b.fee>0?(b.rec/b.fee*100):0;return `<tr><td><b>${esc(b.name)}</b></td><td class="num">${b.n}</td><td class="num">${fmtGBP(b.fee)}</td><td class="num" style="color:var(--green)">${fmtGBP(b.rec)}</td><td class="num" style="color:var(--amber)">${fmtGBP(b.pend)}</td><td><div class="flex-between" style="gap:8px"><div class="progressbar"><span style="width:${Math.min(100,pct)}%"></span></div><span class="tiny" style="white-space:nowrap">${pct.toFixed(0)}%</span></div></td></tr>`;}).join(''):'<tr><td colspan="6" class="empty">No batches yet.</td></tr>'}</tbody></table></div></div></div>`;
+}
+
+/* ============================ STUDENTS ============================ */
+let STU_FILTER={q:'',batch:'',status:''};
+function renderStudents(){
+  const studs=visibleStudents(),batches=visibleBatches();let list=studs.slice();
+  if(STU_FILTER.q){const q=STU_FILTER.q.toLowerCase();list=list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.enrollNo||'').toLowerCase().includes(q)||(s.phone||'').includes(q));}
+  if(STU_FILTER.batch)list=list.filter(s=>s.batchId===STU_FILTER.batch);
+  if(STU_FILTER.status)list=list.filter(s=>studentStatus(s).label===STU_FILTER.status);
+  list.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  $('view').innerHTML=`
+    <div class="page-head"><div><h1>Students</h1><div class="sub">${studs.length} student(s) ${isAdmin()?'across all batches':'in your assigned batches'}</div></div>
+      <div class="head-actions"><button class="btn btn-teal btn-sm" onclick="openStudentForm()">+ Add Student</button></div></div>
+    <div class="filterbar"><div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="inp" id="stuSearch" placeholder="Search name, enrolment no, phone…" value="${esc(STU_FILTER.q)}" oninput="STU_FILTER.q=this.value;renderStudents();$('stuSearch').focus()"></div>
+      <select class="inp" onchange="STU_FILTER.batch=this.value;renderStudents()"><option value="">All batches</option>${batches.map(b=>`<option value="${b.id}" ${STU_FILTER.batch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select>
+      <select class="inp" onchange="STU_FILTER.status=this.value;renderStudents()"><option value="">All status</option>${['Fully Paid','Partial','Not Started','No fee set'].map(s=>`<option ${STU_FILTER.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="card"><div class="card-body flush"><div class="table-wrap"><table><thead><tr><th>Student</th><th>Batch</th><th class="num">Total Fee</th><th class="num">Paid</th><th class="num">Pending</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.length?list.map(s=>{const b=batchById(s.batchId),paid=studentPaidGBP(s.id),pend=studentPendingGBP(s),st=studentStatus(s),pct=(Number(s.totalFeeGBP)||0)>0?(paid/s.totalFeeGBP*100):0;return `<tr class="clickable" onclick="openStudent('${s.id}')"><td><div class="stu-row"><span class="avatar-sm">${initials(s.name)}</span><div><b>${esc(s.name)}</b><div class="tiny mono">${esc(s.enrollNo||'—')}</div></div></div></td><td>${b?'<span class="pill pill-navy">'+esc(b.name)+'</span>':'<span class="tiny">—</span>'}</td><td class="num">${fmtGBP(s.totalFeeGBP)}</td><td class="num" style="color:var(--green)">${fmtGBP(paid)}</td><td class="num" style="color:${pend>0.005?'var(--amber)':'var(--muted)'}">${fmtGBP(Math.max(0,pend))}</td><td><span class="pill ${st.cls}">${st.label}</span><div class="progressbar" style="margin-top:5px"><span style="width:${Math.min(100,pct)}%"></span></div></td><td class="num"><span class="tiny">View &rarr;</span></td></tr>`;}).join(''):`<tr><td colspan="7"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><div>No students found. Click <b>+ Add Student</b> to begin.</div></div></td></tr>`}
+      </tbody></table></div></div></div>`;
+}
+function openStudentForm(id){
+  const s=id?studentById(id):null,batches=visibleBatches();
+  modal(`${s?'Edit':'Add'} Student`,`<div class="form-grid">
+    <div><label class="fl">Full Name <span class="req">*</span></label><input class="inp" id="f_name" value="${esc(s?s.name:'')}"></div>
+    <div><label class="fl">Enrolment / Roll No.</label><input class="inp" id="f_enroll" value="${esc(s?s.enrollNo:'')}" placeholder="e.g. GM-OOW-001"></div>
+    <div><label class="fl">Batch</label><select class="inp" id="f_batch"><option value="">— Select batch —</option>${batches.map(b=>`<option value="${b.id}" ${s&&s.batchId===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
+    <div><label class="fl">Course</label><input class="inp" id="f_course" value="${esc(s?s.course:'')}" placeholder="e.g. OOW (Deck)"></div>
+    <div><label class="fl">Total Fee (GBP) <span class="req">*</span></label><input class="inp" type="number" min="0" step="0.01" id="f_fee" value="${s?(s.totalFeeGBP||''):''}" placeholder="e.g. 9500"></div>
+    <div><label class="fl">Enrolment Date</label><input class="inp" type="date" id="f_edate" value="${s?(s.enrollDate||today()):today()}"></div>
+    <div><label class="fl">Phone</label><input class="inp" id="f_phone" value="${esc(s?s.phone:'')}"></div>
+    <div><label class="fl">Email</label><input class="inp" type="email" id="f_email" value="${esc(s?s.email:'')}"></div>
+    <div class="full"><label class="fl">Notes</label><textarea class="inp" id="f_notes" rows="2">${esc(s?s.notes:'')}</textarea></div></div>`,
+    [{label:'Cancel',cls:'btn-ghost',act:'closeModal()'},{label:s?'Save Changes':'Add Student',cls:'btn-primary',act:`saveStudent('${id||''}')`}]);
+  setTimeout(()=>$('f_name').focus(),50);
+}
+async function saveStudent(id){
+  const name=val('f_name').trim(),fee=parseFloat(val('f_fee'));
+  if(!name){toast('Name is required','err');return;}
+  if(isNaN(fee)||fee<0){toast('Enter a valid total fee in GBP','err');return;}
+  const data={name,enrollNo:val('f_enroll').trim(),batchId:val('f_batch'),course:val('f_course').trim(),totalFeeGBP:fee,enrollDate:val('f_edate'),phone:val('f_phone').trim(),email:val('f_email').trim(),notes:val('f_notes').trim()};
+  try{
+    let obj;
+    if(id){obj=Object.assign(studentById(id),data);}
+    else{obj={id:uid('s'),created:nowISO(),...data};DB.students.push(obj);}
+    await sbPut(TABLES.students,obj);
+    toast(id?'Student updated':'Student added','ok');closeModal();
+    if(CURRENT_VIEW==='students')renderStudents();else if(id)openStudent(id);else renderStudents();
+  }catch(e){toast('Save failed: '+(e.message||e),'err');}
+}
+function deleteStudent(id){
+  const s=studentById(id);if(!s)return;const ids=paymentsForStudent(id).map(p=>p.id);
+  confirmModal('Delete student?',`Delete <b>${esc(s.name)}</b> and their ${ids.length} payment record(s)? This cannot be undone.`,async()=>{
+    try{await sbDelMany(TABLES.payments,ids);await sbDel(TABLES.students,id);
+      DB.payments=DB.payments.filter(p=>p.studentId!==id);DB.students=DB.students.filter(x=>x.id!==id);
+      closeModal();toast('Student deleted','ok');navigate('students');
+    }catch(e){toast('Delete failed','err');}
+  });
+}
+function openStudent(id){
+  const s=studentById(id);if(!s){toast('Student not found','err');return;}
+  const b=batchById(s.batchId),pays=paymentsForStudent(id),paid=studentPaidGBP(id),pend=studentPendingGBP(s),total=Number(s.totalFeeGBP)||0,pct=total>0?(paid/total*100):0,st=studentStatus(s),paidINR=pays.reduce((x,p)=>x+(Number(p.amountINR)||0),0);
+  const body=`
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px"><span class="avatar-sm" style="width:54px;height:54px;font-size:20px;border-radius:14px">${initials(s.name)}</span>
+      <div style="flex:1;min-width:200px"><h3 style="font-size:21px">${esc(s.name)}</h3><div class="tiny" style="margin-top:3px">${s.enrollNo?'<span class="mono">'+esc(s.enrollNo)+'</span> · ':''}${b?esc(b.name):'No batch'}${s.course?' · '+esc(s.course):''}</div>
+      <div style="margin-top:7px"><span class="pill ${st.cls}">${st.label}</span> ${s.phone?'<span class="pill pill-grey">📞 '+esc(s.phone)+'</span>':''} ${s.email?'<span class="pill pill-grey">✉ '+esc(s.email)+'</span>':''}</div></div></div>
+    <div class="stat-grid" style="margin-bottom:18px">
+      <div class="stat s-teal"><div class="lbl">Total Fee</div><div class="val" style="font-size:22px">${fmtGBP(total)}</div></div>
+      <div class="stat s-green"><div class="lbl">Paid</div><div class="val green" style="font-size:22px">${fmtGBP(paid)}</div><div class="meta">${fmtINR(paidINR)} in INR</div></div>
+      <div class="stat s-amber"><div class="lbl">Pending (GBP)</div><div class="val amber" style="font-size:22px">${fmtGBP(Math.max(0,pend))}</div><div class="meta">${pays.length} installment(s) paid</div></div></div>
+    <div class="progressbar" style="height:12px"><span style="width:${Math.min(100,pct)}%"></span></div>
+    <div class="flex-between" style="margin:8px 0 18px"><span class="tiny">${pct.toFixed(1)}% paid</span>${s.notes?'<span class="tiny">📝 '+esc(s.notes)+'</span>':''}</div>
+    <div class="flex-between" style="margin-bottom:10px"><div class="section-title" style="margin:0">Payment History · Installments</div><button class="btn btn-teal btn-sm" onclick="closeModal();openPaymentForm(null,'${id}')">+ Add Payment</button></div>
+    <div class="table-wrap" style="border:1px solid var(--line);border-radius:12px;overflow:hidden"><table><thead><tr><th>Ref No.</th><th>Date</th><th>Method</th><th>Bank/Channel</th><th class="num">Rate</th><th class="num">Amount (INR)</th><th class="num">Amount (GBP)</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>
+      ${pays.length?pays.map((p,i)=>`<tr><td><span class="mono">${esc(p.ref)}</span><div class="tiny">Inst. #${i+1}</div></td><td class="tiny">${fmtDate(p.date)}</td><td><span class="method-tag">${esc(p.method)}</span></td><td class="tiny">${esc(p.bank||'—')}</td><td class="num tiny">${p.entryMode==='gbp'?'—':Number(p.rate).toFixed(2)}</td><td class="num">${p.entryMode==='gbp'?'—':fmtINR(p.amountINR)}</td><td class="num"><b>${fmtGBP(p.amountGBP)}</b></td>${isAdmin()?`<td class="num"><button class="btn btn-sm btn-ghost" onclick="closeModal();openPaymentForm('${p.id}')">Edit</button></td>`:''}</tr>`).join(''):`<tr><td colspan="${isAdmin()?8:7}" class="empty">No payments recorded yet.</td></tr>`}
+    </tbody></table></div>`;
+  const foot=[{label:'Edit Student',cls:'btn-ghost',act:`closeModal();openStudentForm('${id}')`}];
+  if(isAdmin())foot.push({label:'Delete',cls:'btn-danger',act:`closeModal();deleteStudent('${id}')`});
+  foot.push({label:'Close',cls:'btn-primary',act:'closeModal()'});
+  modal('Student Overview',body,foot,true);
+}
+
+/* ============================ PAYMENT ENTRY ============================ */
+function renderEntry(){
+  const studs=visibleStudents();
+  if(studs.length===0){$('view').innerHTML=`<div class="page-head"><div><h1>New Payment</h1><div class="sub">Record a fee installment</div></div></div><div class="card"><div class="card-body"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div>No students available yet.${isAdmin()?'':' Ask your administrator to assign batches/students to you.'}</div>${isAdmin()?'<div style="margin-top:14px"><button class="btn btn-teal" onclick="openStudentForm()">+ Add a Student first</button></div>':''}</div></div></div>`;return;}
+  $('view').innerHTML=`<div class="page-head"><div><h1>New Payment</h1><div class="sub">Students pay in INR at the rate Gamma Marine provides — GBP value is computed automatically.</div></div></div><div class="card" style="max-width:760px"><div class="card-body" id="entryFormHost"></div></div>`;
+  renderPaymentFields('entryFormHost',null,null,true);
+}
+function methodOptions(sel){return PAYMENT_METHODS.map(m=>`<option ${sel===m?'selected':''}>${m}</option>`).join('');}
+function renderPaymentFields(hostId,editId,presetStudent,inline){
+  const p=editId?DB.payments.find(x=>x.id===editId):null;
+  const studs=visibleStudents().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const sid=p?p.studentId:(presetStudent||''),mode=p?(p.entryMode||'inr'):'inr',defRate=DB.settings.defaultRate||'';
+  $(hostId).innerHTML=`
+    <div class="tabs" style="margin-bottom:18px"><div class="tab ${mode==='inr'?'active':''}" id="tab_inr" onclick="setEntryMode('inr')">Paid in INR (convert to GBP)</div><div class="tab ${mode==='gbp'?'active':''}" id="tab_gbp" onclick="setEntryMode('gbp')">Paid directly in GBP</div></div>
+    <input type="hidden" id="p_mode" value="${mode}">
+    <div class="form-grid">
+      <div class="full"><label class="fl">Student <span class="req">*</span></label><select class="inp" id="p_student" onchange="recalcGBP()">${studs.map(s=>{const pend=studentPendingGBP(s);return `<option value="${s.id}" ${sid===s.id?'selected':''}>${esc(s.name)}${s.enrollNo?' ('+esc(s.enrollNo)+')':''} — pending ${fmtGBP(Math.max(0,pend))}</option>`;}).join('')}</select></div>
+      <div><label class="fl">Payment Date <span class="req">*</span></label><input class="inp" type="date" id="p_date" value="${p?p.date:today()}"></div>
+      <div><label class="fl">Reference No. <span class="req">*</span></label><input class="inp mono" id="p_ref" value="${p?esc(p.ref):''}" placeholder="auto-generated"><div class="help">Unique. Leave blank to auto-generate.</div></div>
+      <div><label class="fl">Payment Method <span class="req">*</span></label><select class="inp" id="p_method">${methodOptions(p?p.method:'Bank Transfer')}</select></div>
+      <div><label class="fl">Bank / Channel</label><input class="inp" id="p_bank" value="${esc(p?p.bank:'')}" placeholder="e.g. HDFC Bank, SBI, ICICI…"></div>
+      <div id="grp_inr" class="${mode==='gbp'?'hidden':''}"><label class="fl">Amount Paid (INR) <span class="req">*</span></label><input class="inp" type="number" min="0" step="0.01" id="p_inr" value="${p&&p.entryMode!=='gbp'?(p.amountINR||''):''}" placeholder="e.g. 250000" oninput="recalcGBP()"></div>
+      <div id="grp_rate" class="${mode==='gbp'?'hidden':''}"><label class="fl">Exchange Rate (INR per £1) <span class="req">*</span></label><input class="inp" type="number" min="0" step="0.0001" id="p_rate" value="${p&&p.entryMode!=='gbp'?(p.rate||''):defRate}" placeholder="e.g. 106.50" oninput="recalcGBP()"><div class="help">Rate quoted to the student by Gamma Marine.</div></div>
+      <div id="grp_gbp" class="full ${mode==='inr'?'hidden':''}"><label class="fl">Amount Paid (GBP) <span class="req">*</span></label><input class="inp" type="number" min="0" step="0.01" id="p_gbp" value="${p&&p.entryMode==='gbp'?(p.amountGBP||''):''}" placeholder="e.g. 1500" oninput="recalcGBP()"></div>
+      <div class="full" id="calcHost"></div>
+      <div class="full"><label class="fl">Note (installment / remarks)</label><input class="inp" id="p_note" value="${esc(p?p.note:'')}" placeholder="e.g. 2nd installment, partial payment…"></div></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">${editId&&isAdmin()?`<button class="btn btn-danger" onclick="deletePayment('${editId}')">Delete</button>`:''}<div style="flex:1"></div>${inline?'':`<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`}<button class="btn btn-primary" id="payBtn" onclick="savePayment('${editId||''}','${inline?'inline':'modal'}')">${editId?'Save Changes':'Record Payment'}</button></div>`;
+  recalcGBP();
+}
+function setEntryMode(m){$('p_mode').value=m;$('tab_inr').classList.toggle('active',m==='inr');$('tab_gbp').classList.toggle('active',m==='gbp');$('grp_inr').classList.toggle('hidden',m==='gbp');$('grp_rate').classList.toggle('hidden',m==='gbp');$('grp_gbp').classList.toggle('hidden',m==='inr');recalcGBP();}
+function recalcGBP(){
+  const host=$('calcHost');if(!host)return;const mode=$('p_mode').value;let gbp=0,ok=false,line='';
+  if(mode==='inr'){const inr=parseFloat(val('p_inr')),rate=parseFloat(val('p_rate'));if(inr>0&&rate>0){gbp=inr/rate;ok=true;line=`${fmtINR(inr)} ÷ ${rate.toFixed(2)} =`;}}
+  else{const g=parseFloat(val('p_gbp'));if(g>0){gbp=g;ok=true;line='Direct GBP payment =';}}
+  const s=studentById(val('p_student'));let pendNote='';
+  if(s){const newPend=studentPendingGBP(s)-gbp;pendNote=`<div class="tiny" style="margin-top:6px">Remaining after this payment: <b style="color:${newPend>0.005?'var(--amber)':'var(--green)'}">${fmtGBP(Math.max(0,newPend))}</b></div>`;}
+  host.innerHTML=`<div class="calc-box"><div><div class="cb-lbl">GBP equivalent of this payment</div>${ok?`<div class="tiny" style="margin-top:2px">${line}</div>`:'<div class="tiny" style="margin-top:2px">Enter amount &amp; rate</div>'}${ok?pendNote:''}</div><div class="cb-val">${fmtGBP(gbp)}</div></div>`;
+}
+function openPaymentForm(editId,presetStudent){modal(editId?'Edit Payment':'Record Payment','<div id="modalPayHost"></div>',[],false);renderPaymentFields('modalPayHost',editId,presetStudent,false);}
+async function savePayment(editId,ctx){
+  const sid=val('p_student');if(!sid){toast('Select a student','err');return;}
+  const mode=val('p_mode'),date=val('p_date');if(!date){toast('Select a date','err');return;}
+  let inr=0,rate=0,gbp=0;
+  if(mode==='inr'){inr=parseFloat(val('p_inr'));rate=parseFloat(val('p_rate'));if(!(inr>0)){toast('Enter a valid INR amount','err');return;}if(!(rate>0)){toast('Enter a valid exchange rate','err');return;}gbp=inr/rate;}
+  else{gbp=parseFloat(val('p_gbp'));if(!(gbp>0)){toast('Enter a valid GBP amount','err');return;}}
+  let ref=val('p_ref').trim();
+  const dup=DB.payments.find(p=>p.ref&&p.ref.toLowerCase()===ref.toLowerCase()&&p.id!==editId);
+  if(ref&&dup){toast('Reference number already used','err');return;}
+  const btn=$('payBtn');if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  try{
+    let settingsChanged=false;
+    if(!ref){ref=genRef();settingsChanged=true;}
+    const data={studentId:sid,date,ref,method:val('p_method'),bank:val('p_bank').trim(),entryMode:mode,amountINR:mode==='inr'?inr:0,rate:mode==='inr'?rate:0,amountGBP:Math.round(gbp*100)/100,note:val('p_note').trim()};
+    let obj;
+    if(editId){obj=DB.payments.find(x=>x.id===editId);Object.assign(obj,data);}
+    else{obj={id:uid('p'),created:nowISO(),enteredBy:currentUser().username,...data};DB.payments.push(obj);}
+    await sbPut(TABLES.payments,obj);
+    if(settingsChanged)await saveSettings();
+    toast(editId?'Payment updated':'Payment recorded · '+ref,'ok');
+    if(ctx==='modal'){closeModal();if(CURRENT_VIEW==='payments')renderPayments();else if(CURRENT_VIEW==='students')renderStudents();else if(CURRENT_VIEW==='dashboard')renderDashboard();else openStudent(sid);}
+    else renderEntry();
+  }catch(e){toast('Save failed: '+(e.message||e),'err');if(btn){btn.disabled=false;btn.textContent=editId?'Save Changes':'Record Payment';}}
+}
+function deletePayment(id){
+  const p=DB.payments.find(x=>x.id===id);if(!p)return;
+  confirmModal('Delete payment?',`Delete payment <b>${esc(p.ref)}</b> (${fmtGBP(p.amountGBP)})?`,async()=>{
+    try{await sbDel(TABLES.payments,id);DB.payments=DB.payments.filter(x=>x.id!==id);closeModal();toast('Payment deleted','ok');navigate(CURRENT_VIEW);}catch(e){toast('Delete failed','err');}
+  });
+}
+
+/* ============================ ALL PAYMENTS ============================ */
+let PAY_FILTER={q:'',method:'',from:'',to:''};
+function renderPayments(){
+  const mine=!isAdmin();let list=DB.payments.slice();
+  if(mine){const visIds=new Set(visibleStudents().map(s=>s.id));list=list.filter(p=>visIds.has(p.studentId));}
+  if(PAY_FILTER.q){const q=PAY_FILTER.q.toLowerCase();list=list.filter(p=>{const s=studentById(p.studentId);return (p.ref||'').toLowerCase().includes(q)||(s&&(s.name||'').toLowerCase().includes(q))||(p.bank||'').toLowerCase().includes(q);});}
+  if(PAY_FILTER.method)list=list.filter(p=>p.method===PAY_FILTER.method);
+  if(PAY_FILTER.from)list=list.filter(p=>p.date>=PAY_FILTER.from);
+  if(PAY_FILTER.to)list=list.filter(p=>p.date<=PAY_FILTER.to);
+  list.sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:(a.created<b.created?1:-1)));
+  const totGBP=list.reduce((s,p)=>s+(Number(p.amountGBP)||0),0),totINR=list.reduce((s,p)=>s+(Number(p.amountINR)||0),0);
+  $('view').innerHTML=`
+    <div class="page-head"><div><h1>${mine?'My Entries':'All Payments'}</h1><div class="sub">${list.length} transaction(s) · ${fmtGBP(totGBP)} / ${fmtINR(totINR)}</div></div>
+      <div class="head-actions"><button class="btn btn-teal btn-sm" onclick="openPaymentForm()">+ Record Payment</button>${isAdmin()?'<button class="btn btn-ghost btn-sm" onclick="exportPaymentsCSV()">⤓ Export CSV</button>':''}</div></div>
+    <div class="filterbar"><div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="inp" id="paySearch" placeholder="Search ref, student, bank…" value="${esc(PAY_FILTER.q)}" oninput="PAY_FILTER.q=this.value;renderPayments();$('paySearch')&&$('paySearch').focus()"></div>
+      <select class="inp" onchange="PAY_FILTER.method=this.value;renderPayments()"><option value="">All methods</option>${PAYMENT_METHODS.map(m=>`<option ${PAY_FILTER.method===m?'selected':''}>${m}</option>`).join('')}</select>
+      <input class="inp" type="date" value="${PAY_FILTER.from}" onchange="PAY_FILTER.from=this.value;renderPayments()" title="From date"><input class="inp" type="date" value="${PAY_FILTER.to}" onchange="PAY_FILTER.to=this.value;renderPayments()" title="To date">
+      ${(PAY_FILTER.q||PAY_FILTER.method||PAY_FILTER.from||PAY_FILTER.to)?'<button class="btn btn-ghost btn-sm" onclick="PAY_FILTER={q:\'\',method:\'\',from:\'\',to:\'\'};renderPayments()">Clear</button>':''}</div>
+    <div class="card"><div class="card-body flush"><div class="table-wrap"><table><thead><tr><th>Ref No.</th><th>Date</th><th>Student</th><th>Method</th><th>Bank</th><th class="num">Rate</th><th class="num">INR</th><th class="num">GBP</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>
+      ${list.length?list.map(p=>{const s=studentById(p.studentId);return `<tr><td><span class="mono">${esc(p.ref)}</span></td><td class="tiny">${fmtDate(p.date)}</td><td class="clickable" onclick="openStudent('${p.studentId}')"><b style="font-size:13px">${esc(s?s.name:'Unknown')}</b></td><td><span class="method-tag">${esc(p.method)}</span></td><td class="tiny">${esc(p.bank||'—')}</td><td class="num tiny">${p.entryMode==='gbp'?'—':Number(p.rate).toFixed(2)}</td><td class="num">${p.entryMode==='gbp'?'—':fmtINR(p.amountINR)}</td><td class="num"><b>${fmtGBP(p.amountGBP)}</b></td>${isAdmin()?`<td class="num"><button class="btn btn-sm btn-ghost" onclick="openPaymentForm('${p.id}')">Edit</button></td>`:''}</tr>`;}).join(''):`<tr><td colspan="${isAdmin()?9:8}"><div class="empty">No payments found.</div></td></tr>`}
+    </tbody></table></div></div></div>`;
+}
+
+/* ============================ BATCHES ============================ */
+function renderBatches(){
+  $('view').innerHTML=`<div class="page-head"><div><h1>Batches</h1><div class="sub">${DB.batches.length} batch(es)</div></div><div class="head-actions"><button class="btn btn-teal btn-sm" onclick="openBatchForm()">+ Add Batch</button></div></div>
+    <div class="card"><div class="card-body flush"><div class="table-wrap"><table><thead><tr><th>Batch Name</th><th>Course</th><th>Start Date</th><th class="num">Students</th><th class="num">Expected</th><th class="num">Collected</th><th></th></tr></thead><tbody>
+      ${DB.batches.length?DB.batches.map(b=>{const bs=DB.students.filter(s=>s.batchId===b.id),fee=bs.reduce((s,x)=>s+(Number(x.totalFeeGBP)||0),0),rec=bs.reduce((s,x)=>s+studentPaidGBP(x.id),0);return `<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.course||'—')}</td><td class="tiny">${fmtDate(b.startDate)}</td><td class="num">${bs.length}</td><td class="num">${fmtGBP(fee)}</td><td class="num" style="color:var(--green)">${fmtGBP(rec)}</td><td class="num"><button class="btn btn-sm btn-ghost" onclick="openBatchForm('${b.id}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteBatch('${b.id}')">Del</button></td></tr>`;}).join(''):`<tr><td colspan="7"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v6l9 4 9-4V7"/></svg><div>No batches yet. Add one to organise students.</div></div></td></tr>`}
+    </tbody></table></div></div></div>`;
+}
+function openBatchForm(id){
+  const b=id?batchById(id):null;
+  modal(`${b?'Edit':'Add'} Batch`,`<div class="form-grid"><div class="full"><label class="fl">Batch Name <span class="req">*</span></label><input class="inp" id="b_name" value="${esc(b?b.name:'')}" placeholder="e.g. OOW Oct 2025"></div><div><label class="fl">Course</label><input class="inp" id="b_course" value="${esc(b?b.course:'')}" placeholder="e.g. Officer of the Watch"></div><div><label class="fl">Start Date</label><input class="inp" type="date" id="b_date" value="${b?(b.startDate||''):''}"></div></div>`,
+    [{label:'Cancel',cls:'btn-ghost',act:'closeModal()'},{label:b?'Save':'Add Batch',cls:'btn-primary',act:`saveBatch('${id||''}')`}]);
+  setTimeout(()=>$('b_name').focus(),50);
+}
+async function saveBatch(id){
+  const name=val('b_name').trim();if(!name){toast('Batch name required','err');return;}
+  const data={name,course:val('b_course').trim(),startDate:val('b_date')};
+  try{let obj;if(id){obj=Object.assign(batchById(id),data);}else{obj={id:uid('b'),created:nowISO(),...data};DB.batches.push(obj);}await sbPut(TABLES.batches,obj);toast(id?'Batch updated':'Batch added','ok');closeModal();renderBatches();}catch(e){toast('Save failed','err');}
+}
+function deleteBatch(id){
+  const b=batchById(id),affected=DB.students.filter(s=>s.batchId===id);
+  confirmModal('Delete batch?',`Delete <b>${esc(b.name)}</b>? ${affected.length} student(s) will be left without a batch (not deleted).`,async()=>{
+    try{for(const s of affected){s.batchId='';await sbPut(TABLES.students,s);}await sbDel(TABLES.batches,id);DB.batches=DB.batches.filter(x=>x.id!==id);closeModal();toast('Batch deleted','ok');renderBatches();}catch(e){toast('Delete failed','err');}
+  });
+}
+
+/* ============================ USERS ============================ */
+function renderUsers(){
+  $('view').innerHTML=`<div class="page-head"><div><h1>Users &amp; Access</h1><div class="sub">Manage logins, roles and what each user can work on</div></div><div class="head-actions"><button class="btn btn-teal btn-sm" onclick="openUserForm()">+ Add User</button></div></div>
+    <div class="card"><div class="card-body" style="padding-bottom:6px"><div class="tiny" style="margin-bottom:12px"><b>Administrators</b> see everything and manage users. <b>Data Entry Users</b> can only add students &amp; record payments for their assigned batches, and <b>cannot see analytics</b>.</div></div>
+    <div class="card-body flush"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Assigned Batches</th><th>Status</th><th></th></tr></thead><tbody>
+      ${DB.users.map(u=>{const assigned=u.assignedBatches==='all'?'<span class="pill pill-gold">All batches</span>':(Array.isArray(u.assignedBatches)&&u.assignedBatches.length?u.assignedBatches.map(bid=>{const b=batchById(bid);return b?'<span class="pill pill-navy">'+esc(b.name)+'</span>':'';}).join(' '):'<span class="tiny">None</span>');const me=u.id===SESSION;return `<tr><td><div class="stu-row"><span class="avatar-sm">${initials(u.name)}</span><b>${esc(u.name)}</b>${me?' <span class="tiny">(you)</span>':''}</div></td><td class="mono">${esc(u.username)}</td><td><span class="role-tag ${u.role==='admin'?'role-admin':'role-user'}">${u.role==='admin'?'Admin':'User'}</span></td><td>${u.role==='admin'?'<span class="tiny">— full access —</span>':assigned}</td><td>${u.active===false?'<span class="pill pill-red">Inactive</span>':'<span class="pill pill-green">Active</span>'}</td><td class="num"><button class="btn btn-sm btn-ghost" onclick="openUserForm('${u.id}')">Edit</button> ${me?'':`<button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">Del</button>`}</td></tr>`;}).join('')}
+    </tbody></table></div></div></div>`;
+}
+function openUserForm(id){
+  const u=id?DB.users.find(x=>x.id===id):null,role=u?u.role:'user',allSel=u?(u.assignedBatches==='all'):false,selSet=(u&&Array.isArray(u.assignedBatches))?u.assignedBatches:[];
+  const batchChecks=DB.batches.map(b=>`<label class="checkrow"><input type="checkbox" class="u_batch" value="${b.id}" ${selSet.includes(b.id)?'checked':''}> <span>${esc(b.name)}</span></label>`).join('')||'<div class="tiny">No batches yet — create batches first.</div>';
+  modal(`${u?'Edit':'Add'} User`,`<div class="form-grid">
+    <div><label class="fl">Full Name <span class="req">*</span></label><input class="inp" id="u_name" value="${esc(u?u.name:'')}"></div>
+    <div><label class="fl">Username <span class="req">*</span></label><input class="inp mono" id="u_username" value="${esc(u?u.username:'')}" ${u?'':'placeholder="e.g. accounts1"'}></div>
+    <div><label class="fl">Password ${u?'<span class="tiny">(leave blank to keep)</span>':'<span class="req">*</span>'}</label><input class="inp" id="u_pass" placeholder="${u?'•••••• unchanged':'set a password'}"></div>
+    <div><label class="fl">Role</label><select class="inp" id="u_role" onchange="$('roleBox').classList.toggle('hidden',this.value==='admin')"><option value="user" ${role==='user'?'selected':''}>Data Entry User</option><option value="admin" ${role==='admin'?'selected':''}>Administrator</option></select></div>
+    <div class="full"><label class="checkrow" style="display:inline-flex"><input type="checkbox" id="u_active" ${(!u||u.active!==false)?'checked':''}> <span>Account active (can log in)</span></label></div></div>
+    <div id="roleBox" class="${role==='admin'?'hidden':''}"><div class="divider"></div><div class="section-title">Assign access — which batches can this user work on?</div>
+      <label class="checkrow" style="background:var(--gold-soft);border-color:#e6d28f"><input type="checkbox" id="u_all" ${allSel?'checked':''} onchange="$('batchList').style.opacity=this.checked?'.4':'1'"> <b>All batches (current &amp; future)</b></label>
+      <div id="batchList" style="opacity:${allSel?'.4':'1'};max-height:230px;overflow:auto;margin-top:6px">${batchChecks}</div></div>`,
+    [{label:'Cancel',cls:'btn-ghost',act:'closeModal()'},{label:u?'Save':'Create User',cls:'btn-primary',act:`saveUser('${id||''}')`}],true);
+  setTimeout(()=>$('u_name').focus(),50);
+}
+async function saveUser(id){
+  const name=val('u_name').trim(),username=val('u_username').trim().toLowerCase(),pass=val('u_pass'),role=val('u_role');
+  if(!name||!username){toast('Name and username required','err');return;}
+  if(DB.users.find(u=>u.username.toLowerCase()===username&&u.id!==id)){toast('Username already exists','err');return;}
+  let assigned='all';
+  if(role==='user'){assigned=$('u_all').checked?'all':Array.from(document.querySelectorAll('.u_batch:checked')).map(c=>c.value);}
+  const active=$('u_active').checked;
+  try{
+    let obj;
+    if(id){obj=DB.users.find(x=>x.id===id);obj.name=name;obj.username=username;obj.role=role;obj.assignedBatches=assigned;obj.active=active;if(pass)obj.password=pass;}
+    else{if(!pass){toast('Set a password for the new user','err');return;}obj={id:uid('u'),name,username,password:pass,role,assignedBatches:assigned,active,created:nowISO()};DB.users.push(obj);}
+    await sbPut(TABLES.users,obj);toast(id?'User updated':'User created','ok');closeModal();renderUsers();
+  }catch(e){toast('Save failed','err');}
+}
+function deleteUser(id){
+  const u=DB.users.find(x=>x.id===id);if(!u)return;
+  if(u.role==='admin'&&DB.users.filter(x=>x.role==='admin'&&x.active!==false).length<=1){toast('Cannot delete the only active admin','err');return;}
+  confirmModal('Delete user?',`Remove login for <b>${esc(u.name)}</b> (${esc(u.username)})? Their recorded payments stay in the system.`,async()=>{
+    try{await sbDel(TABLES.users,id);DB.users=DB.users.filter(x=>x.id!==id);closeModal();toast('User deleted','ok');renderUsers();}catch(e){toast('Delete failed','err');}
+  });
+}
+
+/* ============================ SETTINGS ============================ */
+function renderSettings(){
+  const cfg=getCfg();
+  $('view').innerHTML=`<div class="page-head"><div><h1>Settings &amp; Backup</h1><div class="sub">Defaults, your password, connection &amp; data safety</div></div></div>
+    <div class="two-col"><div>
+      <div class="card"><div class="card-head"><h3>Defaults</h3></div><div class="card-body"><label class="fl">Default exchange rate (INR per £1)</label><input class="inp" type="number" step="0.0001" id="set_rate" value="${esc(DB.settings.defaultRate||'')}" placeholder="e.g. 106.50" style="max-width:240px"><div class="help">Pre-fills the rate on new payments. Can be overridden per payment.</div><div style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="saveDefaults()">Save defaults</button></div></div></div>
+      <div class="card"><div class="card-head"><h3>Change my password</h3></div><div class="card-body"><div class="form-grid"><div><label class="fl">Current password</label><input class="inp" type="password" id="pw_old"></div><div><label class="fl">New password</label><input class="inp" type="password" id="pw_new"></div></div><div style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="changeMyPassword()">Update password</button></div></div></div>
+      <div class="card"><div class="card-head"><h3>Database connection</h3></div><div class="card-body"><div class="kv"><span class="k">Project URL</span><span class="v mono" style="font-size:11px">${esc(cfg?cfg.url:'—')}</span></div><div class="tiny" style="margin:10px 0">This device is connected to the shared database above. To point a new computer to it, open this file there and enter the same URL + key.</div><button class="btn btn-ghost btn-sm" onclick="reconfigure()">Change / reset connection</button></div></div>
+    </div><div>
+      <div class="card"><div class="card-head"><h3>Backup &amp; Restore</h3></div><div class="card-body"><div class="tiny" style="margin-bottom:12px">Your data is safe in the cloud, but exporting a snapshot now and then is good practice.</div>
+        <button class="btn btn-teal btn-block" style="margin-bottom:10px" onclick="exportBackup()">⤓ Download full backup (.json)</button>
+        <label class="btn btn-ghost btn-block" style="margin-bottom:10px;cursor:pointer">⤒ Restore from backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>
+        <button class="btn btn-ghost btn-block" onclick="exportPaymentsCSV()">⤓ Export all payments (CSV)</button>
+        <div class="divider"></div>
+        <div class="kv"><span class="k">Students</span><span class="v">${DB.students.length}</span></div><div class="kv"><span class="k">Payments</span><span class="v">${DB.payments.length}</span></div><div class="kv"><span class="k">Batches</span><span class="v">${DB.batches.length}</span></div><div class="kv"><span class="k">Users</span><span class="v">${DB.users.length}</span></div></div></div>
+      <div class="card" style="border-color:#f2cfcb"><div class="card-head"><h3 style="color:var(--red)">Danger Zone</h3></div><div class="card-body"><div class="tiny" style="margin-bottom:12px">Permanently erase all students, payments and batches from the shared database. Users are kept. Back up first.</div><button class="btn btn-danger btn-block" onclick="wipeData()">Erase all records</button></div></div>
+    </div></div>`;
+}
+async function saveDefaults(){DB.settings.defaultRate=val('set_rate');try{await saveSettings();toast('Defaults saved','ok');}catch(e){toast('Save failed','err');}}
+async function changeMyPassword(){
+  const me=currentUser(),o=val('pw_old'),n=val('pw_new');
+  if(me.password!==o){toast('Current password is wrong','err');return;}
+  if(!n||n.length<4){toast('New password too short','err');return;}
+  me.password=n;try{await sbPut(TABLES.users,me);toast('Password updated','ok');$('pw_old').value='';$('pw_new').value='';}catch(e){toast('Save failed','err');}
+}
+function exportBackup(){download('gamma-marine-fees-backup-'+today()+'.json',JSON.stringify({users:DB.users,batches:DB.batches,students:DB.students,payments:DB.payments,settings:DB.settings},null,2),'application/json');toast('Backup downloaded','ok');}
+function importBackup(input){
+  const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const obj=JSON.parse(r.result);if(!obj.users||!obj.students){toast('Not a valid backup file','err');return;}
+    confirmModal('Restore backup?','This will <b>replace all data in the shared database</b> with the backup contents. Everyone will see the restored data. Continue?',async()=>{
+      try{setSync('busy');
+        // wipe then re-insert
+        await Promise.all([wipeTable(TABLES.students),wipeTable(TABLES.payments),wipeTable(TABLES.batches),wipeTable(TABLES.users)]);
+        for(const u of obj.users)await sbPut(TABLES.users,u);
+        for(const b of (obj.batches||[]))await sbPut(TABLES.batches,b);
+        for(const s of (obj.students||[]))await sbPut(TABLES.students,s);
+        for(const p of (obj.payments||[]))await sbPut(TABLES.payments,p);
+        if(obj.settings)await sbPut(TABLES.settings,{id:'main',...obj.settings});
+        closeModal();toast('Backup restored','ok');location.reload();
+      }catch(e){toast('Restore failed: '+(e.message||e),'err');}
+    });
+  }catch(e){toast('Could not read file','err');}};
+  r.readAsText(f);
+}
+async function wipeTable(table){const ids=(await SB.from(table).select('id')).data||[];if(ids.length)await SB.from(table).delete().in('id',ids.map(r=>r.id));}
+function wipeData(){
+  confirmModal('Erase all records?','This deletes <b>all students, payments and batches</b> from the shared database for everyone. User logins are kept. This cannot be undone.',async()=>{
+    try{setSync('busy');await wipeTable(TABLES.students);await wipeTable(TABLES.payments);await wipeTable(TABLES.batches);DB.students=[];DB.payments=[];DB.batches=[];DB.settings.refCounter=1;await saveSettings();setSync('ok');closeModal();toast('All records erased','ok');navigate('dashboard');}catch(e){setSync('err');toast('Erase failed','err');}
+  });
+}
+
+/* ---------- CSV ---------- */
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function exportPaymentsCSV(){
+  const rows=[['Reference','Date','Student','Enrolment No','Batch','Method','Bank/Channel','Amount INR','Exchange Rate','Amount GBP','Note','Entered By']];
+  DB.payments.slice().sort((a,b)=>(a.date<b.date?1:-1)).forEach(p=>{const s=studentById(p.studentId),b=s?batchById(s.batchId):null;rows.push([p.ref,p.date,s?s.name:'',s?s.enrollNo:'',b?b.name:'',p.method,p.bank||'',p.entryMode==='gbp'?'':p.amountINR,p.entryMode==='gbp'?'':p.rate,p.amountGBP,p.note||'',p.enteredBy||'']);});
+  download('gamma-marine-payments-'+today()+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv');toast('Payments exported','ok');
+}
+function exportStudentsCSV(){
+  const rows=[['Name','Enrolment No','Batch','Course','Total Fee GBP','Paid GBP','Pending GBP','Status','Phone','Email','Enrolment Date']];
+  DB.students.forEach(s=>{const b=batchById(s.batchId),paid=studentPaidGBP(s.id);rows.push([s.name,s.enrollNo||'',b?b.name:'',s.course||'',s.totalFeeGBP||0,paid.toFixed(2),Math.max(0,studentPendingGBP(s)).toFixed(2),studentStatus(s).label,s.phone||'',s.email||'',s.enrollDate||'']);});
+  download('gamma-marine-students-'+today()+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv');toast('Students exported','ok');
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+
+/* ---------- modal ---------- */
+function modal(title,bodyHTML,footBtns,wide){
+  const foot=(footBtns||[]).map(b=>`<button class="btn ${b.cls}" onclick="${b.act}">${esc(b.label)}</button>`).join('');
+  $('modalRoot').innerHTML=`<div class="modal-overlay" onmousedown="if(event.target===this)closeModal()"><div class="modal ${wide?'wide':''}"><div class="modal-head"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()">&times;</button></div><div class="modal-body">${bodyHTML}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}</div></div>`;
+}
+function confirmModal(title,msg,onYes){window._confirmCb=onYes;modal(title,`<div style="font-size:14.5px;line-height:1.6">${msg}</div>`,[{label:'Cancel',cls:'btn-ghost',act:'closeModal()'},{label:'Confirm',cls:'btn-danger',act:'(window._confirmCb&&window._confirmCb())'}]);}
+function closeModal(){$('modalRoot').innerHTML='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(!$('loginScreen').classList.contains('hidden'))doLogin();else if(!$('configScreen').classList.contains('hidden'))saveConfig();}});
+
+/* ---------- BOOT ---------- */
+async function boot(){
+  const cfg=getCfg();
+  if(!cfg){showOnly('configScreen');return;}
+  try{
+    if(!window.supabase||!window.supabase.createClient){throw new Error('Supabase library not loaded');}
+    SB=window.supabase.createClient(cfg.url,cfg.key);
+    showOnly('loadingScreen');$('loadingMsg').textContent='Connecting to database…';
+    await loadUsersAndSettings();
+    const saved=localStorage.getItem(SESSION_KEY);
+    if(saved&&DB.users.find(u=>u.id===saved&&u.active!==false)){SESSION=saved;await enterApp();}
+    else{showOnly('loginScreen');}
+  }catch(e){
+    showOnly('configScreen');
+    const err=$('cfgError');err.textContent='Could not connect with the saved settings: '+(e.message||e)+'. Re-enter your Supabase details.';err.classList.remove('hidden');
+    if(getCfg()){$('cfgUrl').value=getCfg().url||'';}
+  }
+}
+window.addEventListener('load',boot);
+</script>
+</body>
+</html>
